@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latin-numerals"
-version = "0.1.0"
-description = "Recognizes Roman numerals in Latin text"
+version = "0.2.0"
+description = "Recognizes Roman numerals in Latin text, and gives their values and Latin words"
 readme = "README.md"
 license = "Unlicense"
 license-files = ["LICENSE"]

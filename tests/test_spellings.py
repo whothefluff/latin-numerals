@@ -4,9 +4,11 @@ import pytest
 
 from latin_numerals.spellings import (normalized, spellings_in_plain_letters, spells_a_numeral,
                                       spells_a_numeral_below_a_hundred, spells_a_numeral_below_a_thousand,
-                                      spells_hundreds_of_thousands)
+                                      spells_hundreds_of_thousands, value_of_a_numeral)
 
 _LONGEST_STRING_OF_PLAIN_LETTERS_TRIED = 6
+_SIGNS_FROM_THE_HIGHEST = ((100_000, 'ↈ'), (50_000, 'ↇ'), (10_000, 'ↂ'), (5_000, 'ↁ'), (1_000, 'M'), (500, 'D'),
+                           (100, 'C'), (50, 'L'), (10, 'X'), (5, 'V'), (1, 'I'))
 
 
 @pytest.mark.parametrize('spelling', [
@@ -67,3 +69,35 @@ def test_the_spellings_in_plain_letters_are_every_string_of_them_that_spells_a_n
 
 def test_the_count_of_spellings_in_plain_letters():
     assert len(spellings_in_plain_letters()) == 24_695
+
+
+@pytest.mark.parametrize('spelling, value', [
+    ('I', 1), ('IIII', 4), ('IV', 4), ('IIIII', 5), ('VIIII', 9), ('IX', 9), ('IIX', 8), ('ↅ', 6), ('Ⅻ', 12),
+    ('XXXX', 40), ('XL', 40), ('ↆ', 50), ('XXXXXVIIII', 59), ('XXC', 80), ('XC', 90), ('LXXXXVIIII', 99),
+    ('CCCC', 400), ('CD', 400), ('CCCCC', 500), ('IↃ', 500), ('CCM', 800), ('CM', 900), ('DCCCC', 900),
+    ('M', 1_000), ('CIↃ', 1_000), ('ↀ', 1_000), ('∞', 1_000), ('CIↃIↃ', 1_500), ('IIM', 2_000), ('IIICIↃ', 3_000),
+    ('MMMCMXCIX', 3_999), ('IIII∞', 4_000), ('IↃↃ', 5_000), ('ↁ', 5_000), ('IↃↃCIↃCIↃ', 7_000),
+    ('CCIↃↃ', 10_000), ('ↂ', 10_000), ('IↃↃↃ', 50_000), ('ↇ', 50_000), ('IↃↃↃCCIↃↃ', 60_000),
+    ('CCCIↃↃↃ', 100_000), ('ↈ', 100_000), ('CCCIↃↃↃCIↃ', 101_000), ('ↈↈↈↈↈↇↂↂↂↂↁMMMMDCCCCLXXXXVIIII', 599_999),
+])
+def test_the_value_of_a_spelling(spelling, value):
+    assert value_of_a_numeral(normalized(spelling)) == value
+
+
+def _with_each_sign_as_often_as_its_value_fits(number: int) -> str:
+    spelling = ''
+    for value, sign in _SIGNS_FROM_THE_HIGHEST:
+        spelling += sign * (number // value)
+        number %= value
+    return spelling
+
+
+def test_every_number_from_1_to_599_999_is_the_value_of_a_spelling():
+    assert [number for number in range(1, 600_000)
+            if value_of_a_numeral(_with_each_sign_as_often_as_its_value_fits(number)) != number] == []
+
+
+@pytest.mark.parametrize('spelling', ['', 'VIX', 'IIIDC', 'IIS', 'ↈↈↈↈↈↈ'])
+def test_a_spelling_of_no_numeral_has_no_value(spelling):
+    with pytest.raises(ValueError):
+        value_of_a_numeral(normalized(spelling))
