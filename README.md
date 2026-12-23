@@ -52,6 +52,12 @@ A spelling outside them is no numeral,
 so a token of the numerals' characters alone that no Latin word spells is unrecognized (`vll`, `IIIDC`, `ivx`).
 A numeral with a letter other than its semis after it in one token is no numeral (`IIIIstadium`).
 
+Why no irregular subtraction (IC, ID, VX) and no VIX for 16:
+`dic`, `id` and `vix` would spell numerals too,
+common words with 568, 16,945 and 2,072 tokens in canonical-latinLit at `ec4cd4e`.
+Why no thousands before the rest without an overline (IIIDC):
+the text alone leaves such a spelling open.
+
 ## Latin words
 
 `latin_numerals/latin_words.py` holds the Latin words of numeral letters, with or without an s after them:

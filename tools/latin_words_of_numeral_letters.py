@@ -80,6 +80,7 @@ def forms_and_lemmas_of_the_macronizer(path: str) -> Iterator[Tuple[str, List[st
 
 
 def keys_of_lewis_and_short(path: str) -> Iterator[Tuple[str, List[str]]]:
+    # Unlike a key, an <orth> can be a piece of a word (mucc-, mill-)
     for key in re.findall(r'<entryFree[^>]*\bkey="([^"]+)"', open(path, encoding='utf-8').read()):
         yield key, [key]
 
